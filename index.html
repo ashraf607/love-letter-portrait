@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Love Letter Portrait</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Inter:wght@300;400;500&family=Noto+Sans+Arabic:wght@400;500&family=Noto+Sans+Bengali:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+JP:wght@400;500&family=Noto+Sans+KR:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&family=Noto+Sans+Thai:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050306;
+    --ivory: #faf2ec;
+    --ivory-soft: rgba(246, 228, 220, 0.68);
+    --ivory-dim: rgba(235, 212, 204, 0.40);
+    --accent: #f0b6a8;
+    --glass: rgba(14, 10, 14, 0.46);
+    --line: rgba(250, 225, 215, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ivory);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  /* Subtle museum-print vignette + faint film warmth */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      radial-gradient(ellipse 62% 72% at 50% 48%, transparent 38%, rgba(4, 2, 5, 0.72) 100%);
+  }
+
+  /* Editorial Top & Bottom Typography — pure, restrained, timeless */
+  #overlay-top, #overlay-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    text-align: center;
+    pointer-events: none;
+    z-index: 4;
+    padding: 0 24px;
+    transition: opacity 0.9s cubic-bezier(.22,1,.36,1);
+  }
+  #overlay-top {
+    top: clamp(54px, 6.4vh, 68px);
+  }
+  #overlay-top h1 {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(23px, 3.1vw, 42px);
+    line-height: 1.08;
+    letter-spacing: 0.015em;
+    color: var(--ivory);
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.92), 0 0 28px rgba(242, 190, 178, 0.22);
+  }
+  #overlay-top .count-line {
+    margin-top: 2px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(25px, 3.6vw, 48px);
+    line-height: 1.08;
+    letter-spacing: 0.01em;
+    color: #fffaf6;
+    text-shadow: 0 2px 28px rgba(0, 0, 0, 0.95), 0 0 32px rgba(242, 185, 172, 0.28);
+  }
+
+  #overlay-bottom {
+    bottom: clamp(18px, 3.4vh, 38px);
+  }
+  #overlay-bottom .closing {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(18px, 2.3vw, 31px);
+    letter-spacing: 0.02em;
+    color: var(--ivory);
+    text-shadow: 0 2px 22px rgba(0, 0, 0, 0.95);
+  }
+  #overlay-bottom .sub {
+    margin-top: 6px;
+    font-size: clamp(8.5px, 0.8vw, 10.5px);
+    font-weight: 400;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--ivory-soft);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Opening sentence overlay — soft & poetic */
+  #intro-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 50%, rgba(22, 13, 18, 0.35), rgba(5, 3, 6, 0.97) 70%);
+    opacity: 0;
+    transition: opacity 0.95s ease;
+  }
+  #intro-screen.active { opacity: 1; }
+  #intro-phrase {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(34px, 5.8vw, 72px);
+    letter-spacing: 0.015em;
+    background: linear-gradient(108deg, #f3cfc4 0%, #fffaf6 42%, #ecc9b2 78%, #e4a9b2 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 32px rgba(242, 178, 165, 0.25));
+    text-align: center;
+    padding: 0 28px;
+  }
+  #intro-lang {
+    margin-top: 12px;
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: rgba(246, 224, 214, 0.56);
+  }
+
+  /* Whisper-quiet editorial caption offset gracefully from cursor (never covers face!) */
+  #lang-caption {
+    position: fixed;
+    left: 50%;
+    bottom: clamp(68px, 10.5vh, 104px);
+    transform: translateX(-50%);
+    z-index: 5;
+    pointer-events: none;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95);
+    white-space: nowrap;
+  }
+  #lang-caption.show { opacity: 1; }
+  #lang-caption .native {
+    font-family: 'Cormorant Garamond', 'Noto Sans Devanagari', 'Noto Sans JP', 'Noto Sans KR', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(14px, 1.45vw, 19px);
+    color: #fff6f0;
+    letter-spacing: 0.01em;
+  }
+  #lang-caption .sep {
+    width: 14px;
+    height: 1px;
+    background: rgba(246, 220, 210, 0.38);
+    align-self: center;
+  }
+  #lang-caption .meta {
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(246, 220, 210, 0.65);
+  }
+
+  /* Ultra-refined hairline controls */
+  #hud {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  #hud.hidden, #settings-toggle.hidden {
+    opacity: 0;
+    transform: translateY(-8px);
+    pointer-events: none;
+  }
+  .btn {
+    appearance: none;
+    background: var(--glass);
+    color: rgba(250, 238, 232, 0.86);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+  }
+  .btn:hover {
+    background: rgba(36, 26, 32, 0.72);
+    border-color: rgba(246, 210, 198, 0.36);
+    color: #fff;
+  }
+  .btn.active {
+    background: rgba(240, 182, 168, 0.16);
+    border-color: rgba(240, 182, 168, 0.48);
+    color: #fffaf6;
+  }
+  .btn .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(246, 224, 214, 0.4);
+    transition: background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .btn.active .dot {
+    background: #f5b9a6;
+    box-shadow: 0 0 8px rgba(245, 185, 166, 0.9);
+  }
+  .btn.icon { padding: 6px 9px; font-size: 13px; line-height: 1; }
+
+  #settings-toggle {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    z-index: 10;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  #panel {
+    position: fixed;
+    top: 52px;
+    left: 16px;
+    z-index: 10;
+    width: 262px;
+    padding: 16px 17px;
+    border-radius: 14px;
+    background: rgba(12, 9, 13, 0.82);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(.22,1,.36,1);
+  }
+  #panel.open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ivory-soft);
+    margin-bottom: 5px;
+  }
+  .field input[type="range"] {
+    width: 100%;
+    accent-color: #eab0a0;
+    cursor: pointer;
+  }
+  .field input[type="text"], .field select {
+    width: 100%;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: rgba(255, 248, 244, 0.05);
+    border: 1px solid rgba(246, 224, 214, 0.14);
+    color: #fff;
+    font-size: 11.5px;
+    outline: none;
+  }
+  .field input[type="text"]:focus, .field select:focus {
+    border-color: rgba(240, 182, 168, 0.45);
+  }
+  .field select option { background: #120d13; color: #fff; }
+  .panel-row { display: flex; gap: 6px; }
+  .panel-row .btn { flex: 1; justify-content: center; }
+  .hint-small {
+    font-size: 9.5px;
+    color: var(--ivory-dim);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  /* Subtle zoom readout */
+  #zoom-badge {
+    position: fixed;
+    left: 16px;
+    bottom: 18px;
+    z-index: 5;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: var(--ivory-soft);
+    background: rgba(14, 10, 14, 0.48);
+    border: 1px solid var(--line);
+    padding: 4px 10px;
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  #zoom-badge.show { opacity: 1; }
+
+  /* Subtle loading */
+  #loading {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #050306;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transition: opacity 0.8s ease;
+  }
+  #loading.done { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(246, 224, 214, 0.15);
+    border-top-color: #eab0a0;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading p {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--ivory-soft);
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage"></canvas>
+<div class="vignette"></div>
+
+<div id="overlay-top">
+  <h1 id="title-top">I wrote “I love you”</h1>
+  <div class="count-line"><span id="word-count">0</span> times…</div>
+</div>
+
+<div id="overlay-bottom">
+  <div class="closing" id="title-bottom">…till the letter became you</div>
+  <div class="sub">Made only with code · 52 languages</div>
+</div>
+
+<div id="intro-screen">
+  <div id="intro-phrase">I love you</div>
+  <div id="intro-lang">English</div>
+</div>
+
+<div id="lang-caption">
+  <span class="native" id="lc-text"></span>
+  <span class="sep"></span>
+  <span class="meta" id="lc-lang"></span>
+</div>
+
+<div id="zoom-badge">1.0×</div>
+
+<button class="btn" id="settings-toggle" title="Customize">Studio</button>
+
+<div id="panel">
+  <div class="field">
+    <label><span>Opening Line</span></label>
+    <input id="inp-top" type="text" value="I wrote “I love you”">
+  </div>
+  <div class="field">
+    <label><span>Closing Line</span></label>
+    <input id="inp-bottom" type="text" value="…till the letter became you">
+  </div>
+  <div class="field">
+    <label><span>Letter Density</span></label>
+    <select id="sel-density">
+      <option value="ultra" selected>Ultra Fine (Print Quality)</option>
+      <option value="high">Fine (Balanced)</option>
+      <option value="classic">Classic (Readable Close)</option>
+    </select>
+  </div>
+  <div class="field">
+    <label><span>Brush Radius</span><span id="lbl-brush">155px</span></label>
+    <input id="inp-brush" type="range" min="60" max="340" value="155">
+  </div>
+  <div class="field">
+    <label><span>Contrast</span><span id="lbl-sharp">1.18</span></label>
+    <input id="inp-sharp" type="range" min="0.85" max="1.65" step="0.03" value="1.18">
+  </div>
+  <div class="panel-row">
+    <button class="btn" id="btn-allcolor">Full Color</button>
+    <button class="btn" id="btn-reset-view">Reset View</button>
+  </div>
+  <div class="panel-row">
+    <label class="btn" style="flex:1;justify-content:center;">Replace Photo<input id="file" type="file" accept="image/*" hidden></label>
+    <button class="btn" id="btn-save-top">Export HD</button>
+  </div>
+  <div class="hint-small">
+    Move to reveal warm color · Scroll to zoom smoothly (up to 6×) · Double-click to zoom in/out · Drag to pan.<br>
+    <b>Space</b> replay · <b>C</b> color · <b>H</b> hide UI.
+  </div>
+</div>
+
+<div id="hud">
+  <button class="btn active" id="btn-story" title="Replay cinematic story"><span class="dot"></span>Story</button>
+  <button class="btn" id="btn-tour" title="Toggle guided cursor tour"><span class="dot"></span>Tour</button>
+  <button class="btn" id="btn-color" title="Smoothly toggle full color"><span class="dot"></span>Color</button>
+  <button class="btn icon" id="btn-zoom-in" title="Zoom in">＋</button>
+  <button class="btn icon" id="btn-zoom-out" title="Zoom out">−</button>
+  <button class="btn" id="btn-save" title="Export 1080×1920 HD PNG">Save</button>
+</div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p>Typesetting 52 languages…</p>
+</div>
+
+<script src="portrait-data.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  // ── 52 Authentic Languages of "I love you" ────────────────────────────────
+  const PHRASES = [
+    { t: "I love you", l: "English" },
+    { t: "मैं तुमसे प्यार करता हूँ", l: "Hindi" },
+    { t: "আমি তোমাকে ভালোবাসি", l: "Bengali" },
+    { t: "Je t'aime", l: "French" },
+    { t: "Te amo", l: "Spanish" },
+    { t: "Ti amo", l: "Italian" },
+    { t: "Ich liebe dich", l: "German" },
+    { t: "사랑해", l: "Korean" },
+    { t: "愛してる", l: "Japanese" },
+    { t: "Seni seviyorum", l: "Turkish" },
+    { t: "Eu te amo", l: "Portuguese" },
+    { t: "Я тебя люблю", l: "Russian" },
+    { t: "أحبك", l: "Arabic" },
+    { t: "我爱你", l: "Chinese" },
+    { t: "我愛你", l: "Cantonese" },
+    { t: "நான் உன்னை காதலிக்கிறேன்", l: "Tamil" },
+    { t: "నేను నిన్ను ప్రేమిస్తున్నాను", l: "Telugu" },
+    { t: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", l: "Malayalam" },
+    { t: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", l: "Kannada" },
+    { t: "હું તને પ્રેમ કરું છું", l: "Gujarati" },
+    { t: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", l: "Punjabi" },
+    { t: "मी तुझ्यावर प्रेम करतो", l: "Marathi" },
+    { t: "میں تم سے محبت کرتا ہوں", l: "Urdu" },
+    { t: "Σ' αγαπώ", l: "Greek" },
+    { t: "אני אוהב אותך", l: "Hebrew" },
+    { t: "ฉันรักคุณ", l: "Thai" },
+    { t: "Anh yêu em", l: "Vietnamese" },
+    { t: "Aku cinta kamu", l: "Indonesian" },
+    { t: "Saya cinta padamu", l: "Malay" },
+    { t: "Mahal kita", l: "Tagalog" },
+    { t: "Ik hou van jou", l: "Dutch" },
+    { t: "Jag älskar dig", l: "Swedish" },
+    { t: "Jeg elsker deg", l: "Norwegian" },
+    { t: "Jeg elsker dig", l: "Danish" },
+    { t: "Minä rakastan sinua", l: "Finnish" },
+    { t: "Kocham cię", l: "Polish" },
+    { t: "Miluji tě", l: "Czech" },
+    { t: "Szeretlek", l: "Hungarian" },
+    { t: "Te iubesc", l: "Romanian" },
+    { t: "Я тебе кохаю", l: "Ukrainian" },
+    { t: "دوستت دارم", l: "Persian" },
+    { t: "Nakupenda", l: "Swahili" },
+    { t: "Taim i' ngra leat", l: "Irish" },
+    { t: "Rwy'n dy garu di", l: "Welsh" },
+    { t: "Aloha au iā 'oe", l: "Hawaiian" },
+    { t: "Te amo", l: "Latin" },
+    { t: "მიყვარხარ", l: "Georgian" },
+    { t: "Ես սիրում եմ քեզ", l: "Armenian" },
+    { t: "Обичам те", l: "Bulgarian" },
+    { t: "Волим те", l: "Serbian" },
+    { t: "Volim te", l: "Croatian" },
+    { t: "Ég elska þig", l: "Icelandic" }
+  ];
+
+  // High-resolution internal portrait space (1260 × 2240 → razor-sharp letters even at 5× zoom!)
+  const PW = 1260;
+  const PH = 2240;
+
+  const DENSITY = {
+    ultra:   { fontPx: 7.2, lineH: 8.3, gap: 3.1, liftPx: 7.6 },
+    high:    { fontPx: 9.0, lineH: 10.5, gap: 4.0, liftPx: 9.4 },
+    classic: { fontPx: 11.8, lineH: 13.8, gap: 5.0, liftPx: 12.0 }
+  };
+
+  // Offscreen buffers
+  const photoCv = document.createElement('canvas');
+  const photoCtx = photoCv.getContext('2d', { willReadFrequently: true });
+  const maskCv = document.createElement('canvas');
+  const maskCtx = maskCv.getContext('2d', { willReadFrequently: true });
+  const bwCv = document.createElement('canvas');
+  const bwCtx = bwCv.getContext('2d');
+  const colCv = document.createElement('canvas');
+  const colCtx = colCv.getContext('2d');
+  const trailCv = document.createElement('canvas');
+  const trailCtx = trailCv.getContext('2d');
+  const revealCv = document.createElement('canvas');
+  const revealCtx = revealCv.getContext('2d');
+
+  // Subtle reusable 35mm grain tile (organic print texture, zero AI sheen!)
+  const grainCv = document.createElement('canvas');
+  grainCv.width = 160; grainCv.height = 160;
+  const gCtx = grainCv.getContext('2d');
+  (function makeGrain() {
+    const gd = gCtx.createImageData(160, 160);
+    for (let i = 0; i < gd.data.length; i += 4) {
+      const v = 128 + (Math.random() - 0.5) * 34;
+      gd.data[i] = v; gd.data[i + 1] = v; gd.data[i + 2] = v; gd.data[i + 3] = 16;
+    }
+    gCtx.putImageData(gd, 0, 0);
+  })();
+
+  [photoCv, maskCv, bwCv, colCv, trailCv, revealCv].forEach(c => {
+    c.width = PW; c.height = PH;
+  });
+
+  // Main viewport
+  const stage = document.getElementById('stage');
+  const ctx = stage.getContext('2d', { alpha: false });
+  let VW = window.innerWidth, VH = window.innerHeight, DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  // App state
+  let currentImg = null;
+  let densityKey = 'ultra';
+  let contrast = 1.18;
+  let brushRadius = 155;
+  let allColorTarget = 0; // 0 = B&W + brush, 1 = full living color (smoothly interpolated!)
+  let colorMix = 0;
+  let uiHidden = false;
+  let totalPhraseCount = 0;
+  let displayCount = 0;
+
+  // Layout subsets
+  let heroWords = [];
+  let whisperWords = [];
+  let embers = [];
+
+  // Camera state (in PW×PH portrait space) with rock-solid bounds & velocity
+  const cam = {
+    x: PW * 0.5, y: PH * 0.465, zoom: 1.0,
+    tx: PW * 0.5, ty: PH * 0.465, tzoom: 1.0
+  };
+  let drag = { active: false, sx: 0, sy: 0, cx: 0, cy: 0, vx: 0, vy: 0, lx: 0, ly: 0, lt: 0 };
+
+  // Pointer & brush
+  const ptr = { x: PW * 0.45, y: PH * 0.34, active: false, lastUserTime: -9999 };
+  const smoothPtr = { x: PW * 0.45, y: PH * 0.34, visible: false };
+
+  // Story / Tour state
+  let storyActive = true;
+  let tourActive = false;
+  let storyStartTime = performance.now();
+  let introIdx = -1;
+  let lastFrame = performance.now();
+  let lastCaptionText = '';
+
+  // DOM
+  const elCount = document.getElementById('word-count');
+  const elIntro = document.getElementById('intro-screen');
+  const elIntroPhrase = document.getElementById('intro-phrase');
+  const elIntroLang = document.getElementById('intro-lang');
+  const elLoading = document.getElementById('loading');
+  const elCaption = document.getElementById('lang-caption');
+  const elLcText = document.getElementById('lc-text');
+  const elLcLang = document.getElementById('lc-lang');
+  const elZoomBadge = document.getElementById('zoom-badge');
+  const btnStory = document.getElementById('btn-story');
+  const btnTour = document.getElementById('btn-tour');
+  const btnColor = document.getElementById('btn-color');
+  const btnAllColor = document.getElementById('btn-allcolor');
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    VW = window.innerWidth;
+    VH = window.innerHeight;
+    stage.width = Math.round(VW * DPR);
+    stage.height = Math.round(VH * DPR);
+    stage.style.width = VW + 'px';
+    stage.style.height = VH + 'px';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function baseFitScale() {
+    return Math.min((VW * 0.90) / PW, (VH * 0.78) / PH);
+  }
+
+  function screenToPortrait(sx, sy) {
+    const scale = baseFitScale() * cam.zoom;
+    return {
+      x: (sx - VW * 0.5) / scale + cam.x,
+      y: (sy - VH * 0.5) / scale + cam.y
+    };
+  }
+
+  // Softly clamp camera so the portrait can NEVER disappear off-screen!
+  function clampCamera(tx, ty, tz) {
+    const z = Math.max(0.82, Math.min(6.0, tz));
+    const marginX = PW * (0.44 + Math.max(0, 1 / z - 0.15) * 0.12);
+    const marginY = PH * (0.42 + Math.max(0, 1 / z - 0.15) * 0.12);
+    const cx = Math.max(PW * 0.5 - marginX, Math.min(PW * 0.5 + marginX, tx));
+    const cy = Math.max(PH * 0.48 - marginY, Math.min(PH * 0.48 + marginY, ty));
+    return { x: cx, y: cy, z };
+  }
+
+  // Exponential frame-rate-independent smoothing (silky on 60/120/144Hz!)
+  function damp(cur, target, lambda, dt) {
+    return cur + (target - cur) * (1 - Math.exp(-lambda * dt));
+  }
+  function easeInOutQuart(t) {
+    return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  // Deterministic PRNG for tastefully balanced typography
+  let rng = 1;
+  function rand() {
+    rng = (rng * 1664525 + 1013904223) >>> 0;
+    return rng / 4294967296;
+  }
+
+  // Filmic tone curve — silky highlight roll-off so white knit shirt stays sculptural!
+  function filmicTone(v, gamma) {
+    const c = Math.max(0, Math.min(1, v));
+    // Soft toe + gentle shoulder roll-off
+    const p = Math.pow(c, 1 / gamma);
+    const s = p / (p + 0.22 * (1 - p));
+    return Math.max(0, Math.min(1, s * 0.90 + p * 0.10));
+  }
+
+  // Subtle ambient dust motes
+  function initEmbers() {
+    embers = [];
+    for (let i = 0; i < 42; i++) {
+      embers.push({
+        x: Math.random() * PW,
+        y: Math.random() * PH,
+        r: 0.9 + Math.random() * 1.9,
+        vx: (Math.random() - 0.5) * 9,
+        vy: -5 - Math.random() * 11,
+        a: 0.08 + Math.random() * 0.22,
+        seed: Math.random() * Math.PI * 2
+      });
+    }
+  }
+  initEmbers();
+
+  // ── Core Engine: High-Res Per-Pixel Typographic Portrait ──────────────────
+  function buildPortrait(img) {
+    currentImg = img;
+    rng = 20261220;
+
+    // 1. Fit & center photo at high resolution (1260 × 2240)
+    photoCtx.clearRect(0, 0, PW, PH);
+    photoCtx.imageSmoothingEnabled = true;
+    photoCtx.imageSmoothingQuality = 'high';
+    const ratio = Math.min(PW / img.width, PH / img.height);
+    const dw = Math.round(img.width * ratio);
+    const dh = Math.round(img.height * ratio);
+    const ox = Math.round((PW - dw) * 0.5);
+    const oy = Math.round((PH - dh) * 0.5);
+    photoCtx.drawImage(img, ox, oy, dw, dh);
+
+    const src = photoCtx.getImageData(0, 0, PW, PH);
+    const px = src.data;
+
+    // 2. Compute luminance & gentle 3×3 unsharp mask ONLY for facial/edge clarity
+    const N = PW * PH;
+    const lum = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const k = i * 4;
+      lum[i] = (0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]) / 255;
+    }
+    const blur = new Float32Array(N);
+    for (let y = 1; y < PH - 1; y++) {
+      const r = y * PW;
+      for (let x = 1; x < PW - 1; x++) {
+        const i = r + x;
+        blur[i] = (
+          lum[i - PW - 1] + lum[i - PW] + lum[i - PW + 1] +
+          lum[i - 1]      + lum[i]      + lum[i + 1] +
+          lum[i + PW - 1] + lum[i + PW] + lum[i + PW + 1]
+        ) / 9;
+      }
+    }
+
+    // 3. Render ultra-crisp typography mask at 1260×2240
+    const d = DENSITY[densityKey] || DENSITY.ultra;
+    maskCtx.clearRect(0, 0, PW, PH);
+    maskCtx.fillStyle = '#ffffff';
+    maskCtx.font = `500 ${d.fontPx}px "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Noto Sans Arabic", "Noto Sans Tamil", "Noto Sans Thai", "Cormorant Garamond", Georgia, serif`;
+    maskCtx.textBaseline = 'middle';
+
+    const widths = PHRASES.map(p => maskCtx.measureText(p.t).width);
+    heroWords = [];
+    whisperWords = [];
+    totalPhraseCount = 0;
+
+    for (let y = d.lineH * 0.5; y < PH; y += d.lineH) {
+      let x = -rand() * 72;
+      const yi = Math.min(PH - 1, Math.max(0, Math.round(y)));
+
+      while (x < PW) {
+        const pi = Math.floor(rand() * PHRASES.length);
+        const phrase = PHRASES[pi];
+        const w = widths[pi];
+        const cx = Math.min(PW - 1, Math.max(0, Math.round(x + w * 0.5)));
+        const pIdx = (yi * PW + cx) * 4;
+        const alpha = px[pIdx + 3] / 255;
+
+        if (alpha > 0.04) {
+          maskCtx.fillText(phrase.t, x, y);
+          totalPhraseCount++;
+
+          if (rand() < 0.08 && alpha > 0.42) {
+            heroWords.push({
+              t: phrase.t,
+              l: phrase.l,
+              x, y, w,
+              r: px[pIdx], g: px[pIdx + 1], b: px[pIdx + 2],
+              seed: rand() * 100
+            });
+          }
+        } else if (rand() < 0.0022) {
+          let near = false;
+          for (const dx of [-85, -45, 45, 85]) {
+            const nx = Math.min(PW - 1, Math.max(0, cx + dx));
+            if (px[(yi * PW + nx) * 4 + 3] > 140) { near = true; break; }
+          }
+          if (near) {
+            whisperWords.push({
+              t: phrase.t,
+              baseX: x, baseY: y,
+              a: 0.14 + rand() * 0.24,
+              seed: rand() * Math.PI * 2,
+              drift: 5 + rand() * 10
+            });
+          }
+        }
+        x += w + d.gap + rand() * 1.6;
+      }
+    }
+
+    // 4. Per-pixel warm ivory B&W layer + rich filmic Color layer
+    const mp = maskCtx.getImageData(0, 0, PW, PH).data;
+    const bwData = bwCtx.createImageData(PW, PH);
+    const colData = colCtx.createImageData(PW, PH);
+    const bp = bwData.data;
+    const cp = colData.data;
+
+    const fadeBotStart = PH * 0.855;
+    const fadeBotLen = PH * 0.135;
+    const fadeTopLen = PH * 0.065;
+
+    for (let y = 0; y < PH; y++) {
+      const botFade = y > fadeBotStart ? Math.max(0, 1 - (y - fadeBotStart) / fadeBotLen) : 1;
+      const topFade = y < fadeTopLen ? Math.max(0, y / fadeTopLen) : 1;
+      const smoothBot = botFade * botFade * (3 - 2 * botFade);
+      const vFade = smoothBot * topFade;
+      const row = y * PW;
+
+      for (let x = 0; x < PW; x++) {
+        const i = row + x;
+        const k = i * 4;
+        const photoA = px[k + 3] / 255;
+        if (photoA < 0.015) continue;
+
+        const glyphA = mp[k + 3] / 255;
+        // Soft edge rolloff so silhouette feels painted, never hard-cut
+        const edgeA = Math.pow(photoA, 0.88) * vFade;
+
+        // Subtle local clarity boost (less aggressive on bright white shirt so it looks silky!)
+        const midWeight = 1 - Math.abs(lum[i] - 0.52) * 1.15;
+        const detail = (lum[i] - blur[i]) * Math.max(0.25, midWeight) * 1.15;
+        const sharpLum = Math.max(0, Math.min(1, lum[i] + detail));
+        const toned = filmicTone(sharpLum, contrast);
+
+        // Warm gallery monochrome (champagne-ivory highlights, velvety deep obsidian shadows)
+        const lumOut = Math.min(1, toned * 0.92 + 0.045);
+        const letterMask = glyphA * 0.88 + 0.12;
+        const bwVal = lumOut * 250 * letterMask * (1.02 + glyphA * 0.16);
+
+        bp[k]     = Math.min(255, Math.round(bwVal * 1.03)); // subtle warm ivory
+        bp[k + 1] = Math.min(255, Math.round(bwVal * 0.99));
+        bp[k + 2] = Math.min(255, Math.round(bwVal * 0.95));
+        bp[k + 3] = Math.round(edgeA * (glyphA * 228 + 27));
+
+        // Rich, natural filmic Color layer (NOT over-saturated neon!)
+        const r = px[k], g = px[k + 1], b = px[k + 2];
+        const mean = (r + g + b) / 3;
+        const sat = 1.12; // tasteful editorial saturation
+        const cr = Math.max(0, Math.min(255, (mean + (r - mean) * sat + detail * 82) * (0.94 + glyphA * 0.18)));
+        const cg = Math.max(0, Math.min(255, (mean + (g - mean) * sat + detail * 78) * (0.93 + glyphA * 0.17)));
+        const cb = Math.max(0, Math.min(255, (mean + (b - mean) * sat + detail * 72) * (0.92 + glyphA * 0.16)));
+
+        const colMask = glyphA * 0.88 + 0.14;
+        cp[k]     = Math.round(cr * colMask);
+        cp[k + 1] = Math.round(cg * colMask);
+        cp[k + 2] = Math.round(cb * colMask);
+        cp[k + 3] = Math.round(edgeA * (glyphA * 234 + 21));
+      }
+    }
+
+    bwCtx.putImageData(bwData, 0, 0);
+    colCtx.putImageData(colData, 0, 0);
+    trailCtx.clearRect(0, 0, PW, PH);
+
+    if (!storyActive) {
+      displayCount = totalPhraseCount;
+      elCount.textContent = totalPhraseCount.toLocaleString();
+    }
+    elLoading.classList.add('done');
+  }
+
+  // Graceful guided tour path across her exact face features (1260×2240 coords)
+  function getTourPoint(sec) {
+    const t = sec * 0.42;
+    const loop = (t % (Math.PI * 2)) / (Math.PI * 2);
+    if (loop < 0.38) {
+      const p = loop / 0.38;
+      return {
+        x: 340 + Math.sin(p * Math.PI) * 380 + Math.sin(p * Math.PI * 2) * 28,
+        y: 705 + Math.sin(p * Math.PI * 3) * 36 // eyes & round glasses
+      };
+    } else if (loop < 0.68) {
+      const p = (loop - 0.38) / 0.30;
+      return {
+        x: 425 + p * 220 + Math.sin(p * Math.PI * 2) * 34,
+        y: 895 + Math.sin(p * Math.PI) * 48     // smile & warm lips
+      };
+    } else {
+      const p = (loop - 0.68) / 0.32;
+      return {
+        x: 640 - Math.sin(p * Math.PI) * 260,
+        y: 1120 + Math.sin(p * Math.PI * 2) * 120 // neckline & hair wave
+      };
+    }
+  }
+
+  function finishStoryImmediate() {
+    storyActive = false;
+    elIntro.classList.remove('active');
+    btnStory.classList.remove('active');
+    displayCount = totalPhraseCount;
+    elCount.textContent = totalPhraseCount.toLocaleString();
+  }
+
+  // ── Silky 60/120fps Render Loop ───────────────────────────────────────────
+  function render(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+
+    // 1. Story or Guided Tour or Free Explore
+    let targetX = ptr.x, targetY = ptr.y, targetVis = ptr.active;
+
+    if (storyActive) {
+      const s = Math.max(0, (now - storyStartTime) / 1000);
+
+      if (s < 2.6) {
+        // Opening poetic line cycling smoothly
+        elIntro.classList.add('active');
+        const idx = Math.floor(s * 2.1) % PHRASES.length;
+        if (idx !== introIdx) {
+          introIdx = idx;
+          elIntroPhrase.textContent = PHRASES[idx].t;
+          elIntroLang.textContent = PHRASES[idx].l;
+        }
+        cam.tx = PW * 0.44; cam.ty = PH * 0.315; cam.tzoom = 3.2;
+        targetVis = false;
+        displayCount = 0;
+      } else if (s < 6.4) {
+        // Silky slow dive over her eyes & round glasses
+        elIntro.classList.remove('active');
+        const p = easeInOutQuart((s - 2.6) / 3.8);
+        cam.tx = lerp(PW * 0.41, PW * 0.46, p);
+        cam.ty = lerp(PH * 0.305, PH * 0.33, p);
+        cam.tzoom = lerp(3.4, 2.55, p);
+        targetX = cam.tx + Math.sin(s * 2.0) * 65;
+        targetY = cam.ty + Math.cos(s * 1.6) * 30;
+        targetVis = true;
+        displayCount = Math.round(totalPhraseCount * p * 0.42);
+      } else if (s < 9.6) {
+        // Glide gently down across her smile
+        elIntro.classList.remove('active');
+        const p = easeInOutQuart((s - 6.4) / 3.2);
+        cam.tx = lerp(PW * 0.46, PW * 0.45, p);
+        cam.ty = lerp(PH * 0.33, PH * 0.41, p);
+        cam.tzoom = lerp(2.55, 2.0, p);
+        targetX = lerp(470, 620, p);
+        targetY = lerp(865, 920, p);
+        targetVis = true;
+        displayCount = Math.round(totalPhraseCount * (0.42 + p * 0.34));
+      } else if (s < 13.4) {
+        // Dramatic silky pull-back revealing the full portrait
+        elIntro.classList.remove('active');
+        const p = easeInOutQuart((s - 9.6) / 3.8);
+        cam.tx = lerp(PW * 0.45, PW * 0.5, p);
+        cam.ty = lerp(PH * 0.41, PH * 0.465, p);
+        cam.tzoom = lerp(2.0, 1.0, p);
+        const tp = getTourPoint(s - 9.6);
+        targetX = tp.x; targetY = tp.y; targetVis = true;
+        displayCount = Math.round(totalPhraseCount * (0.76 + p * 0.24));
+      } else {
+        finishStoryImmediate();
+        tourActive = true;
+        btnTour.classList.add('active');
+        cam.tx = PW * 0.5; cam.ty = PH * 0.465; cam.tzoom = 1.0;
+      }
+      elCount.textContent = displayCount.toLocaleString();
+    } else if (tourActive && (now - ptr.lastUserTime > 2400)) {
+      const tp = getTourPoint(now / 1000);
+      targetX = tp.x; targetY = tp.y; targetVis = true;
+    }
+
+    // 2. Drag inertia / momentum when released
+    if (!drag.active && !storyActive && (Math.abs(drag.vx) > 0.2 || Math.abs(drag.vy) > 0.2)) {
+      const scale = baseFitScale() * cam.tzoom;
+      cam.tx -= (drag.vx * dt) / scale;
+      cam.ty -= (drag.vy * dt) / scale;
+      const decay = Math.exp(-6.5 * dt);
+      drag.vx *= decay;
+      drag.vy *= decay;
+    }
+
+    // 3. Clamp camera cleanly so portrait can NEVER vanish off-screen
+    const clamped = clampCamera(cam.tx, cam.ty, cam.tzoom);
+    cam.tx = clamped.x; cam.ty = clamped.y; cam.tzoom = clamped.z;
+
+    // Frame-rate-independent exponential damping (silky smooth zoom & pan!)
+    const camLambda = drag.active ? 26 : (storyActive ? 4.2 : 9.5);
+    cam.x = damp(cam.x, cam.tx, camLambda, dt);
+    cam.y = damp(cam.y, cam.ty, camLambda, dt);
+    // Logarithmic zoom damping feels dramatically smoother across 1× → 6×!
+    cam.zoom = Math.exp(damp(Math.log(cam.zoom), Math.log(cam.tzoom), camLambda * 0.92, dt));
+
+    // Smooth full-color crossfade (ZERO glitches, ZERO camera jumps!)
+    colorMix = damp(colorMix, allColorTarget, 5.2, dt);
+
+    // Smooth pointer tracking
+    if (targetVis) {
+      if (!smoothPtr.visible) {
+        smoothPtr.x = targetX; smoothPtr.y = targetY; smoothPtr.visible = true;
+      } else {
+        smoothPtr.x = damp(smoothPtr.x, targetX, 11, dt);
+        smoothPtr.y = damp(smoothPtr.y, targetY, 11, dt);
+      }
+    } else {
+      smoothPtr.visible = false;
+    }
+
+    // 4. Painterly soft brush trail decay
+    trailCtx.save();
+    trailCtx.globalCompositeOperation = 'destination-out';
+    trailCtx.fillStyle = `rgba(0,0,0,${Math.min(0.14, dt * 0.95)})`;
+    trailCtx.fillRect(0, 0, PW, PH);
+    trailCtx.restore();
+
+    if (smoothPtr.visible && colorMix < 0.98) {
+      const r = brushRadius * (cam.zoom > 1.8 ? 0.85 : 1.0);
+      const grad = trailCtx.createRadialGradient(smoothPtr.x, smoothPtr.y, r * 0.05, smoothPtr.x, smoothPtr.y, r);
+      grad.addColorStop(0, 'rgba(255,255,255,0.92)');
+      grad.addColorStop(0.45, 'rgba(255,255,255,0.52)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      trailCtx.fillStyle = grad;
+      trailCtx.beginPath();
+      trailCtx.arc(smoothPtr.x, smoothPtr.y, r, 0, Math.PI * 2);
+      trailCtx.fill();
+    }
+
+    // 5. Render Frame to Viewport
+    ctx.save();
+    ctx.scale(DPR, DPR);
+
+    // Velvety dark plum-obsidian background
+    const bg = ctx.createRadialGradient(VW * 0.5, VH * 0.46, 20, VW * 0.5, VH * 0.5, Math.max(VW, VH) * 0.72);
+    bg.addColorStop(0, '#120a10');
+    bg.addColorStop(0.45, '#080409');
+    bg.addColorStop(1, '#030204');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, VW, VH);
+
+    const scale = baseFitScale() * cam.zoom;
+    ctx.save();
+    ctx.translate(VW * 0.5, VH * 0.5);
+    ctx.scale(scale, scale);
+    ctx.translate(-cam.x, -cam.y);
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    // Subtle drifting edge whisper phrases
+    const ts = now * 0.001;
+    ctx.font = `400 10.5px "Noto Sans Devanagari", "Noto Sans JP", "Noto Sans KR", "Cormorant Garamond", Georgia, serif`;
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i < whisperWords.length; i++) {
+      const ww = whisperWords[i];
+      const dx = Math.sin(ts * 0.5 + ww.seed) * ww.drift;
+      const dy = Math.cos(ts * 0.38 + ww.seed) * (ww.drift * 0.6);
+      const pulse = 0.68 + 0.32 * Math.sin(ts * 0.9 + ww.seed);
+      ctx.fillStyle = `rgba(246, 224, 214, ${ww.a * pulse})`;
+      ctx.fillText(ww.t, ww.baseX + dx, ww.baseY + dy);
+    }
+
+    // Draw Portrait Base (crossfade smoothly between warm ivory B&W and living Color!)
+    if (currentImg) {
+      if (colorMix < 0.995) {
+        ctx.globalAlpha = 1;
+        ctx.drawImage(bwCv, 0, 0);
+
+        // Reveal color through soft brush trail when not fully in color mode
+        revealCtx.clearRect(0, 0, PW, PH);
+        revealCtx.globalCompositeOperation = 'source-over';
+        revealCtx.drawImage(trailCv, 0, 0);
+        revealCtx.globalCompositeOperation = 'source-in';
+        revealCtx.drawImage(colCv, 0, 0);
+        revealCtx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1 - colorMix * 0.35;
+        ctx.drawImage(revealCv, 0, 0);
+      }
+      if (colorMix > 0.005) {
+        ctx.globalAlpha = colorMix;
+        ctx.drawImage(colCv, 0, 0);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // Delicate warm amber-rose light bloom under cursor (only when brushing)
+    if (smoothPtr.visible && colorMix < 0.92) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const gr = brushRadius * 1.18;
+      const glow = ctx.createRadialGradient(smoothPtr.x, smoothPtr.y, 4, smoothPtr.x, smoothPtr.y, gr);
+      const fade = 1 - colorMix;
+      glow.addColorStop(0, `rgba(255, 190, 145, ${0.22 * fade})`);
+      glow.addColorStop(0.45, `rgba(232, 128, 152, ${0.11 * fade})`);
+      glow.addColorStop(1, 'rgba(220, 100, 130, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(smoothPtr.x, smoothPtr.y, gr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Gentle floating hero phrases matching the high-res font scale (ultra-clean!)
+    let closest = null;
+    let closestDist = 1e9;
+    if (smoothPtr.visible) {
+      const rSq = (brushRadius * 1.05) * (brushRadius * 1.05);
+      const lp = (DENSITY[densityKey] || DENSITY.ultra).liftPx;
+      ctx.font = `500 ${lp}px "Noto Sans Devanagari", "Noto Sans JP", "Noto Sans KR", "Cormorant Garamond", Georgia, serif`;
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < heroWords.length; i++) {
+        const hw = heroWords[i];
+        const dx = (hw.x + hw.w * 0.5) - smoothPtr.x;
+        const dy = hw.y - smoothPtr.y;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < rSq) {
+          const near = Math.exp(-dSq / (brushRadius * brushRadius * 0.52));
+          if (near > 0.22) {
+            const lift = near * 7.5 * (0.55 + 0.45 * Math.sin(ts * 2.4 + hw.seed));
+            const driftX = near * 2.4 * Math.cos(ts * 1.6 + hw.seed);
+            const rr = Math.min(255, Math.round(hw.r * 1.08 + 20));
+            const gg = Math.min(255, Math.round(hw.g * 1.05 + 14));
+            const bb = Math.min(255, Math.round(hw.b * 1.03 + 12));
+            ctx.fillStyle = `rgba(${rr},${gg},${bb},${near * 0.72})`;
+            ctx.fillText(hw.t, hw.x + driftX, hw.y - lift);
+            if (dSq < closestDist) { closestDist = dSq; closest = hw; }
+          }
+        }
+      }
+    }
+
+    // Subtle floating embers
+    for (let i = 0; i < embers.length; i++) {
+      const e = embers[i];
+      e.y += e.vy * dt;
+      e.x += (e.vx + Math.sin(ts * 0.8 + e.seed) * 4) * dt;
+      if (e.y < -15) { e.y = PH + 15; e.x = Math.random() * PW; }
+      if (e.x < -15) e.x = PW + 15;
+      if (e.x > PW + 15) e.x = -15;
+      const flicker = 0.65 + 0.35 * Math.sin(ts * 1.7 + e.seed);
+      ctx.fillStyle = `rgba(248, 222, 206, ${e.a * flicker})`;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore(); // end camera transform
+
+    // Ultra-subtle analog film grain overlay (gives genuine gallery-print soul!)
+    const pat = ctx.createPattern(grainCv, 'repeat');
+    if (pat) {
+      ctx.fillStyle = pat;
+      ctx.fillRect(0, 0, VW, VH);
+    }
+
+    ctx.restore(); // end DPR
+
+    // Update whisper-quiet editorial caption (bottom-center, NEVER covers her face!)
+    if (closest && smoothPtr.visible && !storyActive && !drag.active) {
+      if (lastCaptionText !== closest.t) {
+        lastCaptionText = closest.t;
+        elLcText.textContent = closest.t;
+        elLcLang.textContent = closest.l;
+      }
+      elCaption.classList.add('show');
+    } else {
+      elCaption.classList.remove('show');
+    }
+
+    // Zoom indicator
+    if (Math.abs(cam.zoom - 1.0) > 0.04) {
+      elZoomBadge.textContent = `${cam.zoom.toFixed(1)}×`;
+      elZoomBadge.classList.add('show');
+    } else {
+      elZoomBadge.classList.remove('show');
+    }
+
+    requestAnimationFrame(render);
+  }
+
+  // ── Pointer / Wheel / Double-Click / Touch Interactions ───────────────────
+  stage.addEventListener('pointermove', (e) => {
+    const p = screenToPortrait(e.clientX, e.clientY);
+    ptr.x = p.x; ptr.y = p.y; ptr.active = true;
+    ptr.lastUserTime = performance.now();
+
+    if (drag.active) {
+      if (storyActive) finishStoryImmediate();
+      const now = performance.now();
+      const dtMs = Math.max(4, now - drag.lt);
+      drag.vx = ((e.clientX - drag.lx) / dtMs) * 1000;
+      drag.vy = ((e.clientY - drag.ly) / dtMs) * 1000;
+      drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
+
+      const scale = baseFitScale() * cam.tzoom;
+      const next = clampCamera(
+        drag.cx - (e.clientX - drag.sx) / scale,
+        drag.cy - (e.clientY - drag.sy) / scale,
+        cam.tzoom
+      );
+      cam.tx = next.x; cam.ty = next.y;
+    }
+  });
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag.active = true;
+    drag.sx = e.clientX; drag.sy = e.clientY;
+    drag.cx = cam.tx; drag.cy = cam.ty;
+    drag.lx = e.clientX; drag.ly = e.clientY;
+    drag.lt = performance.now();
+    drag.vx = 0; drag.vy = 0;
+    stage.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('pointerup', () => {
+    drag.active = false;
+    stage.style.cursor = 'crosshair';
+  });
+
+  stage.addEventListener('pointerleave', () => {
+    ptr.active = false;
+  });
+
+  // Double-click smoothly zooms right into her eyes/smile (or resets to full portrait!)
+  stage.addEventListener('dblclick', (e) => {
+    if (storyActive) finishStoryImmediate();
+    if (cam.tzoom < 1.8) {
+      const p = screenToPortrait(e.clientX, e.clientY);
+      const next = clampCamera(p.x, p.y, 2.8);
+      cam.tx = next.x; cam.ty = next.y; cam.tzoom = next.z;
+    } else {
+      cam.tx = PW * 0.5; cam.ty = PH * 0.465; cam.tzoom = 1.0;
+    }
+  });
+
+  // Silky logarithmic wheel zoom anchored smoothly on cursor
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (storyActive) finishStoryImmediate();
+    const before = screenToPortrait(e.clientX, e.clientY);
+    // Normalize trackpad pinch/scroll & mouse wheel smoothly
+    const delta = Math.max(-120, Math.min(120, e.deltaY));
+    const factor = Math.exp(-delta * 0.0024);
+    const nextZoom = Math.max(0.82, Math.min(6.0, cam.tzoom * factor));
+    const scaleAfter = baseFitScale() * nextZoom;
+    const next = clampCamera(
+      before.x - (e.clientX - VW * 0.5) / scaleAfter,
+      before.y - (e.clientY - VH * 0.5) / scaleAfter,
+      nextZoom
+    );
+    cam.tx = next.x; cam.ty = next.y; cam.tzoom = next.z;
+  }, { passive: false });
+
+  // ── UI Controls ───────────────────────────────────────────────────────────
+  const panel = document.getElementById('panel');
+  document.getElementById('settings-toggle').onclick = () => panel.classList.toggle('open');
+
+  document.getElementById('inp-top').oninput = (e) => {
+    document.getElementById('title-top').textContent = e.target.value;
+  };
+  document.getElementById('inp-bottom').oninput = (e) => {
+    document.getElementById('title-bottom').textContent = e.target.value;
+  };
+  document.getElementById('sel-density').onchange = (e) => {
+    densityKey = e.target.value;
+    if (currentImg) buildPortrait(currentImg);
+  };
+  document.getElementById('inp-brush').oninput = (e) => {
+    brushRadius = Number(e.target.value);
+    document.getElementById('lbl-brush').textContent = `${brushRadius}px`;
+  };
+  document.getElementById('inp-sharp').oninput = (e) => {
+    contrast = Number(e.target.value);
+    document.getElementById('lbl-sharp').textContent = contrast.toFixed(2);
+    if (currentImg) buildPortrait(currentImg);
+  };
+
+  // Smooth, glitch-free Color toggle!
+  // Keeps current view calm and centered if clicked during the opening zoom.
+  function toggleAllColor() {
+    allColorTarget = allColorTarget === 1 ? 0 : 1;
+    btnColor.classList.toggle('active', allColorTarget === 1);
+    btnAllColor.classList.toggle('active', allColorTarget === 1);
+    if (storyActive) {
+      finishStoryImmediate();
+      cam.tx = PW * 0.5;
+      cam.ty = PH * 0.465;
+      cam.tzoom = 1.0;
+    }
+  }
+  btnColor.onclick = toggleAllColor;
+  btnAllColor.onclick = toggleAllColor;
+
+  function replayStory() {
+    storyActive = true;
+    tourActive = false;
+    introIdx = -1;
+    storyStartTime = performance.now();
+    btnStory.classList.add('active');
+    btnTour.classList.remove('active');
+    trailCtx.clearRect(0, 0, PW, PH);
+  }
+  btnStory.onclick = replayStory;
+
+  btnTour.onclick = () => {
+    tourActive = !tourActive;
+    finishStoryImmediate();
+    btnTour.classList.toggle('active', tourActive);
+    if (tourActive) {
+      cam.tx = PW * 0.5; cam.ty = PH * 0.465; cam.tzoom = 1.0;
+      ptr.lastUserTime = -9999;
+    }
+  };
+
+  document.getElementById('btn-zoom-in').onclick = () => {
+    if (storyActive) finishStoryImmediate();
+    const next = clampCamera(cam.tx, cam.ty, cam.tzoom * 1.42);
+    cam.tx = next.x; cam.ty = next.y; cam.tzoom = next.z;
+  };
+  document.getElementById('btn-zoom-out').onclick = () => {
+    if (storyActive) finishStoryImmediate();
+    const next = clampCamera(cam.tx, cam.ty, cam.tzoom / 1.42);
+    cam.tx = next.x; cam.ty = next.y; cam.tzoom = next.z;
+  };
+  document.getElementById('btn-reset-view').onclick = () => {
+    if (storyActive) finishStoryImmediate();
+    cam.tx = PW * 0.5; cam.ty = PH * 0.465; cam.tzoom = 1.0;
+    drag.vx = 0; drag.vy = 0;
+  };
+
+  // High-res 1080×1920 gallery PNG export
+  function exportPNG() {
+    const exp = document.createElement('canvas');
+    exp.width = 1080; exp.height = 1920;
+    const ec = exp.getContext('2d');
+    const bg = ec.createRadialGradient(540, 920, 40, 540, 960, 1120);
+    bg.addColorStop(0, '#120a10');
+    bg.addColorStop(0.5, '#070408');
+    bg.addColorStop(1, '#020103');
+    ec.fillStyle = bg;
+    ec.fillRect(0, 0, 1080, 1920);
+
+    ec.imageSmoothingEnabled = true;
+    ec.imageSmoothingQuality = 'high';
+    ec.drawImage(allColorTarget === 1 ? colCv : bwCv, 90, 160, 900, 1600);
+    if (allColorTarget === 0) {
+      revealCtx.clearRect(0, 0, PW, PH);
+      revealCtx.globalCompositeOperation = 'source-over';
+      revealCtx.drawImage(trailCv, 0, 0);
+      revealCtx.globalCompositeOperation = 'source-in';
+      revealCtx.drawImage(colCv, 0, 0);
+      revealCtx.globalCompositeOperation = 'source-over';
+      ec.drawImage(revealCv, 90, 160, 900, 1600);
+    }
+
+    ec.textAlign = 'center';
+    ec.fillStyle = '#faf2ec';
+    ec.shadowColor = 'rgba(0,0,0,0.9)';
+    ec.shadowBlur = 18;
+    ec.font = 'italic 400 58px "Cormorant Garamond", Georgia, serif';
+    ec.fillText(document.getElementById('title-top').textContent, 540, 134);
+    ec.font = 'italic 500 66px "Cormorant Garamond", Georgia, serif';
+    ec.fillText(`${totalPhraseCount.toLocaleString()} times…`, 540, 206);
+
+    ec.font = 'italic 400 44px "Cormorant Garamond", Georgia, serif';
+    ec.fillText(document.getElementById('title-bottom').textContent, 540, 1792);
+    ec.shadowBlur = 0;
+    ec.fillStyle = 'rgba(246, 228, 220, 0.65)';
+    ec.font = '400 15px "Inter", sans-serif';
+    ec.fillText('MADE ONLY WITH CODE  ·  52 LANGUAGES', 540, 1836);
+
+    const a = document.createElement('a');
+    a.download = 'love-letter-portrait-hd.png';
+    a.href = exp.toDataURL('image/png');
+    a.click();
+  }
+  document.getElementById('btn-save').onclick = exportPNG;
+  document.getElementById('btn-save-top').onclick = exportPNG;
+
+  document.getElementById('file').onchange = (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    elLoading.classList.remove('done');
+    const img = new Image();
+    img.onload = () => {
+      buildPortrait(img);
+      replayStory();
+    };
+    img.src = URL.createObjectURL(f);
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'h' || e.key === 'H') {
+      uiHidden = !uiHidden;
+      document.getElementById('hud').classList.toggle('hidden', uiHidden);
+      document.getElementById('settings-toggle').classList.toggle('hidden', uiHidden);
+      panel.classList.remove('open');
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      replayStory();
+    } else if (e.key === 'c' || e.key === 'C') {
+      toggleAllColor();
+    }
+  });
+
+  function boot() {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      buildPortrait(img);
+      storyStartTime = performance.now();
+      requestAnimationFrame(render);
+    };
+    img.onerror = () => {
+      const img2 = new Image();
+      img2.onload = () => {
+        buildPortrait(img2);
+        storyStartTime = performance.now();
+        requestAnimationFrame(render);
+      };
+      img2.src = 'portrait-cutout.png';
+    };
+    img.src = window.PORTRAIT_DATA_URL || 'portrait-cutout.png';
+  }
+
+  if (document.fonts && document.fonts.ready) {
+    Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1400))]).then(boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
